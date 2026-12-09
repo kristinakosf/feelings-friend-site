@@ -24,6 +24,8 @@ def md_edges(name):
     strip = lambda l: re.sub(r"^(#+|-)\s+", "", l)
     return strip(lines[0]), strip(lines[-1])
 
+UPDATED = re.search(r"^Last updated:\s*(.+)$", (CONTENT / "privacy_policy.md").read_text(encoding="utf-8"), re.M).group(1).strip()
+
 
 class SiteTests(unittest.TestCase):
     def test_policy_and_terms_contain_first_and_last_line(self):
@@ -52,6 +54,15 @@ class SiteTests(unittest.TestCase):
         self.assertGreater(t.rfind("Credits and licences"), t.find("Questions about these terms"))
         self.assertGreater(t.find("Kevin MacLeod"), t.rfind("Credits and licences"))
 
+    def test_credit_links_and_new_sections(self):
+        raw = (SITE / "terms.html").read_text(encoding="utf-8")
+        self.assertIn('href="http://creativecommons.org/licenses/by/4.0/"', raw)
+        self.assertIn("incompetech.com", raw)
+        self.assertGreaterEqual(raw.count("Kevin MacLeod"), 10)
+        self.assertIn("Kristina Kovalchuk", text_of("privacy.html"))
+        self.assertIn("If you write to us", text_of("privacy.html"))
+        self.assertIn(UPDATED, text_of("terms.html"))
+
     def test_no_forbidden_strings(self):
         for p in ("index.html", "privacy.html", "terms.html", "support.html"):
             raw = (SITE / p).read_text(encoding="utf-8")
@@ -66,7 +77,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn('lang="en"', raw)
             self.assertIn("<title>", raw)
             self.assertIn('name="description"', raw)
-            self.assertIn("December 4, 2026", raw)
+            self.assertIn(UPDATED, raw)
             self.assertIn("mailto:feelingsfriend.support@gmail.com", raw)
             self.assertIn("This website uses no cookies, no analytics and no tracking.", raw)
             self.assertNotIn("<script", raw)
@@ -80,11 +91,15 @@ class SiteTests(unittest.TestCase):
             for attr, url in re.findall(r'(href|src)="([^"]*)"', raw):
                 if url.startswith("mailto:"):
                     continue
+                if p == "terms.html" and url.startswith("http"):
+                    continue  # licence/source links in the credits
                 self.assertNotRegex(url, r"^(https?:)?//", f"{p}: external {url}")
                 self.assertTrue((SITE / url).exists(), f"{p}: broken {url}")
         # no external URLs in markup at all
         for p in ("index.html", "privacy.html", "terms.html", "support.html", "style.css"):
             raw = (SITE / p).read_text(encoding="utf-8")
+            if p == "terms.html":
+                continue  # credits link to licences and sources
             marked = re.findall(r'(?:href|src)="(https?:[^"]*)"|url\((https?:[^)]*)\)', raw)
             self.assertEqual(marked, [], p)
 

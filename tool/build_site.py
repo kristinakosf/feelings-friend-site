@@ -27,6 +27,23 @@ def inline(text: str) -> str:
     return EMAIL_RE.sub(f'<a href="mailto:{EMAIL}">{EMAIL}</a>', out)
 
 
+URL_RE = re.compile(r"https?://[^\s<>\"]+")
+
+
+def credit_inline(text: str) -> str:
+    """Like inline(), but also turns a URL in a credit into a link (attribution
+    needs the licence/source link). Trailing punctuation stays outside."""
+    out = inline(text)
+
+    def link(m):
+        url = m.group(0)
+        tail = ""
+        while url and url[-1] in ".,;)":
+            tail, url = url[-1] + tail, url[:-1]
+        return f'<a href="{url}" rel="noopener">{url}</a>{tail}'
+    return URL_RE.sub(link, out)
+
+
 def render_md(md: str) -> str:
     """Tiny renderer for the subset the app content uses: # / ## headings,
     paragraphs, '- ' bullet lists."""
@@ -79,7 +96,7 @@ def credits_html(dart: str) -> str:
     if not (voice and font and music):
         raise SystemExit("credits.dart: empty credits")
     paras = [voice, font] + music
-    body = "\n".join(f'<p class="credit">{inline(p)}</p>' for p in paras)
+    body = "\n".join(f'<p class="credit">{credit_inline(p)}</p>' for p in paras)
     return f"<h2>Credits and licences</h2>\n{body}"
 
 
