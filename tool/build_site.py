@@ -122,11 +122,13 @@ def page(fname: str, title: str, desc: str, body: str, updated: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-<a class="brand" href="index.html"><img src="luna.webp" width="96" height="61" alt="Luna, a mint wool lamb"><span>Feelings Friend</span></a>
+<a class="brand" href="index.html"><img src="logo-96.png" srcset="logo-96.png 1x, logo-192.png 2x" width="56" height="56" alt="Feelings Friend app icon, Luna the mint wool lamb"><span>Feelings Friend</span></a>
 <nav aria-label="Main">
 {nav}
 </nav>
