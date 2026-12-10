@@ -49,16 +49,16 @@ def badge_html(url: str) -> str:
             '<p class="soon-label">Coming soon</p>\n</div>')
 
 
-INDEX_TITLE = "Feelings Friend: help your child find their feeling"
+INDEX_TITLE = "Feelings Friend: help your child find the right feeling"
 INDEX_DESC = ("Feelings Friend is a gentle play app that helps children aged 3 to 6 name their "
               "feelings, with Luna the lamb. No ads, no account, no tracking.")
-INDEX_BODY = """<h1>Help your child find their feeling</h1>
+INDEX_BODY = """<h1>Help your child find the right feeling</h1>
 <p>Feelings Friend is a gentle play app for children aged 3 to 6. Meet Luna, a mint-green wool lamb who helps children name their feelings.</p>
 <h2>How it works</h2>
 <ol>
 <li>Your child picks a feeling by tapping the Luna face that shows it. No reading needed.</li>
 <li>Luna listens and lets your child know every feeling is welcome.</li>
-<li>Together they do a short, calming exercise, like blowing up a balloon, counting sleepy stars, painting with their fingers or watching a rainbow appear.</li>
+<li>Together they do a short activity that fits the feeling, like dancing when happy, stomping it out when angry, counting sleepy stars when tired, or watching a rainbow appear when sad.</li>
 </ol>
 <h2>For parents</h2>
 <p>Parents get a private space, opened with a simple question, with a report for every check-in, ideas for talking about it, and patterns over time.</p>

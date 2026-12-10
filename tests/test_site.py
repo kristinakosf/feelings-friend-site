@@ -49,14 +49,14 @@ class SiteTests(unittest.TestCase):
     def test_home_page_text(self):
         raw = (SITE / "index.html").read_text(encoding="utf-8")
         t = text_of("index.html")
-        self.assertIn("<h1>Help your child find their feeling</h1>", raw)
-        self.assertIn("<title>Feelings Friend: help your child find their feeling</title>", raw)
+        self.assertIn("<h1>Help your child find the right feeling</h1>", raw)
+        self.assertIn("<title>Feelings Friend: help your child find the right feeling</title>", raw)
         self.assertIn('<meta name="description" content="Feelings Friend is a gentle play app that helps '
                       'children aged 3 to 6 name their feelings, with Luna the lamb. '
                       'No ads, no account, no tracking.">', raw)
         for step in ("Your child picks a feeling by tapping the Luna face that shows it. No reading needed.",
                      "Luna listens and lets your child know every feeling is welcome.",
-                     "Together they do a short, calming exercise, like blowing up a balloon, counting sleepy stars, painting with their fingers or watching a rainbow appear."):
+                     "Together they do a short activity that fits the feeling, like dancing when happy, stomping it out when angry, counting sleepy stars when tired, or watching a rainbow appear when sad."):
             self.assertIn(f"<li>{step}</li>", raw)
         self.assertEqual(raw.count("<ol>"), 1)
         for h in ("How it works", "For parents", "Private by design", "Free to try"):
