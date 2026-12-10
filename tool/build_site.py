@@ -27,24 +27,59 @@ def inline(text: str) -> str:
     return EMAIL_RE.sub(f'<a href="mailto:{EMAIL}">{EMAIL}</a>', out)
 
 
+# Launch switch: leave empty until the app is live (badge greyed, "Coming soon").
+# At launch set the App Store link here, e.g.
+#   APP_STORE_URL = "https://apps.apple.com/app/idXXXXXXXXXX"
+# and rebuild: the badge becomes a real link at full colour.
+APP_STORE_URL = ""
+BADGE_FILE = "app-store-badge.svg"  # Apple's official black badge, saved unchanged
+BADGE_IMG = f'<img src="{BADGE_FILE}" width="150" height="50" alt="{{alt}}">'
+
+
+def badge_html(url: str) -> str:
+    if url:
+        img = BADGE_IMG.format(alt="Download on the App Store")
+        return (f'<p class="badge-row"><a class="badge" href="{html.escape(url, quote=True)}">'
+                f"{img}</a></p>")
+    img = BADGE_IMG.format(alt="")
+    return ('<!-- At launch: set APP_STORE_URL in tool/build_site.py and rebuild. -->\n'
+            '<div class="badge-row">\n'
+            '<span class="badge soon" role="img" aria-disabled="true" '
+            f'aria-label="Download on the App Store, coming soon">{img}</span>\n'
+            '<p class="soon-label">Coming soon</p>\n</div>')
+
+
 INDEX_TITLE = "Feelings Friend: help your child find their feeling"
-INDEX_DESC = ("Feelings Friend is a gentle play app that helps children aged 3 to 6 find the "
-              "feeling that fits them, with Luna the lamb. No ads, no account, no tracking.")
+INDEX_DESC = ("Feelings Friend is a gentle play app that helps children aged 3 to 6 name their "
+              "feelings, with Luna the lamb. No ads, no account, no tracking.")
 INDEX_BODY = """<h1>Help your child find their feeling</h1>
-<p>Feelings Friend is a gentle play app for children aged 3 to 6. Meet Luna, a mint-green wool lamb who helps them find the feeling that fits.</p>
+<p>Feelings Friend is a gentle play app for children aged 3 to 6. Meet Luna, a mint-green wool lamb who helps children name their feelings.</p>
 <h2>How it works</h2>
 <ol>
-<li>Your child picks the little Luna that feels like them. No reading needed.</li>
+<li>Your child picks a feeling by tapping the Luna face that shows it. No reading needed.</li>
 <li>Luna listens and lets them know every feeling is welcome.</li>
-<li>Together they do a short, calming exercise, like slow breaths, a dance or a rainbow in the rain.</li>
+<li>Together they do a short, calming exercise, like smelling a flower, blowing up a heart balloon or watching a rainbow appear.</li>
 </ol>
 <h2>For parents</h2>
-<p>A Parent Area behind a parent gate has a report for every check-in, ideas for talking about it, and patterns over time.</p>
+<p>Parents get a private space, opened with a simple question, with a report for every check-in, ideas for talking about it, and patterns over time.</p>
 <h2>Private by design</h2>
 <p>What your child does stays on your phone. We have no account, no ads and no tracking.</p>
 <h2>Free to try</h2>
 <p>Download for free and enjoy 3 free check-ins. Then start a 7-day free trial of the subscription, monthly or yearly.</p>
-<p class="cta"><a class="button" href="privacy.html">Privacy Policy</a> <a class="button" href="support.html">Support</a></p>"""
+"""
+
+
+def index_body() -> str:
+    return INDEX_BODY + badge_html(APP_STORE_URL)
+
+
+PRIVACY_SENTENCE = "See the Privacy Policy."
+
+
+def link_privacy_sentence(body: str) -> str:
+    """Terms: the words 'Privacy Policy' in 'See the Privacy Policy.' link to privacy.html."""
+    return body.replace(PRIVACY_SENTENCE, 'See the <a href="privacy.html">Privacy Policy</a>.')
+
 
 URL_RE = re.compile(r"https?://[^\s<>\"]+")
 
@@ -192,14 +227,14 @@ def main(argv):
     updated = updated_date(privacy)
 
     pages = {
-        "index.html": (INDEX_TITLE, INDEX_DESC, INDEX_BODY),
+        "index.html": (INDEX_TITLE, INDEX_DESC, index_body()),
         "privacy.html": ("Privacy Policy | Feelings Friend",
                          "The Feelings Friend privacy policy: what your child does stays on your "
                          "phone. No server, no account, no ads, no tracking.", render_md(privacy)),
         "terms.html": ("Terms of Use | Feelings Friend",
                        "The Feelings Friend terms of use, written in plain words for a parent "
                        "or guardian, with credits and licences.",
-                       render_md(terms) + "\n" + credits_html(dart)),
+                       link_privacy_sentence(render_md(terms)) + "\n" + credits_html(dart)),
         "support.html": ("Support | Feelings Friend",
                          "Help for Feelings Friend: reach the Parent Area, cancel or restore a "
                          "subscription, delete everything, and where your data is.", SUPPORT_BODY),

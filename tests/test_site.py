@@ -52,11 +52,11 @@ class SiteTests(unittest.TestCase):
         self.assertIn("<h1>Help your child find their feeling</h1>", raw)
         self.assertIn("<title>Feelings Friend: help your child find their feeling</title>", raw)
         self.assertIn('<meta name="description" content="Feelings Friend is a gentle play app that helps '
-                      'children aged 3 to 6 find the feeling that fits them, with Luna the lamb. '
+                      'children aged 3 to 6 name their feelings, with Luna the lamb. '
                       'No ads, no account, no tracking.">', raw)
-        for step in ("Your child picks the little Luna that feels like them. No reading needed.",
+        for step in ("Your child picks a feeling by tapping the Luna face that shows it. No reading needed.",
                      "Luna listens and lets them know every feeling is welcome.",
-                     "Together they do a short, calming exercise, like slow breaths, a dance or a rainbow in the rain."):
+                     "Together they do a short, calming exercise, like smelling a flower, blowing up a heart balloon or watching a rainbow appear."):
             self.assertIn(f"<li>{step}</li>", raw)
         self.assertEqual(raw.count("<ol>"), 1)
         for h in ("How it works", "For parents", "Private by design", "Free to try"):
@@ -65,7 +65,46 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn("underline", raw.lower())
         self.assertNotIn("a little friend who wants", raw)
         self.assertNotIn("Terms of Use</a> <a", raw)  # no Terms button
-        self.assertNotIn("App Store", raw)
+        self.assertIn("Meet Luna, a mint-green wool lamb who helps children name their feelings.</p>", raw)
+        self.assertIn("<p>Parents get a private space, opened with a simple question, with a report for every "
+                      "check-in, ideas for talking about it, and patterns over time.</p>", raw)
+
+    def test_home_badge_coming_soon(self):
+        raw = (SITE / "index.html").read_text(encoding="utf-8")
+        after = raw.split("<h2>Free to try</h2>")[1].split("</main>")[0]
+        self.assertNotRegex(after, r'<a class="button"')
+        self.assertNotIn("Privacy Policy", after.replace("<!--", "\0").split("\0")[0])
+        self.assertNotIn(">Support<", after)
+        self.assertTrue((SITE / "app-store-badge.svg").exists())
+        svg = (SITE / "app-store-badge.svg").read_text(encoding="utf-8")
+        self.assertIn("Download_on_the_App_Store_Badge_US-UK_RGB_blk", svg)  # Apple's file, unaltered
+        self.assertIn('src="app-store-badge.svg"', after)
+        self.assertIn('class="badge soon"', after)
+        self.assertIn('aria-disabled="true"', after)
+        self.assertIn('aria-label="Download on the App Store, coming soon"', after)
+        self.assertIn('<p class="soon-label">Coming soon</p>', after)
+        self.assertNotRegex(after, r"<a [^>]*>\s*<img")  # no link around the badge yet
+        self.assertIn("<!--", after)  # future link comment
+        self.assertIn("APP_STORE_URL", (SITE / "tool" / "build_site.py").read_text(encoding="utf-8"))
+        self.assertIn("APP_STORE_URL", (SITE / "README.md").read_text(encoding="utf-8"))
+        css = (SITE / "style.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.badge\.soon[^}]*opacity:\s*\.45")
+
+    def test_badge_live_state(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("bs", SITE / "tool" / "build_site.py")
+        bs = importlib.util.module_from_spec(spec); spec.loader.exec_module(bs)
+        live = bs.badge_html("https://apps.apple.com/app/id123")
+        self.assertIn('<a class="badge" href="https://apps.apple.com/app/id123"', live)
+        self.assertNotIn("soon", live.lower())
+        self.assertNotIn("aria-disabled", live)
+
+    def test_terms_privacy_link(self):
+        raw = (SITE / "terms.html").read_text(encoding="utf-8")
+        self.assertIn('See the <a href="privacy.html">Privacy Policy</a>.', raw)
+        self.assertNotIn('See the Privacy Policy.', raw)  # every occurrence is linked
+        self.assertEqual(raw.count('See the <a href="privacy.html">Privacy Policy</a>.'), 2)
+        self.assertIn("Credits and licences", raw)
 
     def test_terms_credits(self):
         t = text_of("terms.html")

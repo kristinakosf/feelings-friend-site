@@ -37,6 +37,12 @@ ul { padding-left: 1.4rem; }
 .credit a, .credit a:visited { font-weight: 400; }
 .credit a:hover, .credit a:focus { color: var(--ink); }
 .note, .small { color: var(--muted); font-size: .9rem; }
+.badge-row { text-align: center; margin: 1.5rem 0 .5rem; }
+.badge-row p { margin: 0; }
+.badge, .badge:visited { display: inline-block; line-height: 0; }
+.badge img { display: block; }
+.badge.soon { opacity: .45; }
+.soon-label { text-align: center; color: var(--muted); font-size: .9rem; margin: .4rem 0 0; }
 .button, .button:visited { display: inline-block; margin: .25rem .5rem .25rem 0; padding: .6rem 1.1rem; background: var(--accent); color: #fff; border-radius: 999px; text-decoration: none; font-weight: 700; }
 .button:hover, .button:focus { background: var(--ink); color: #fff; }
 footer.site { text-align: center; color: var(--muted); font-size: .9rem; padding-bottom: 2.5rem; }
