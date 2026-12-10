@@ -56,7 +56,7 @@ class SiteTests(unittest.TestCase):
                       'No ads, no account, no tracking.">', raw)
         for step in ("Your child picks a feeling by tapping the Luna face that shows it. No reading needed.",
                      "Luna listens and lets your child know every feeling is welcome.",
-                     "Together they do a short, calming exercise, like smelling a flower, blowing up a balloon, counting sleepy stars, painting with their fingers or watching a rainbow appear."):
+                     "Together they do a short, calming exercise, like blowing up a balloon, counting sleepy stars, painting with their fingers or watching a rainbow appear."):
             self.assertIn(f"<li>{step}</li>", raw)
         self.assertEqual(raw.count("<ol>"), 1)
         for h in ("How it works", "For parents", "Private by design", "Free to try"):
