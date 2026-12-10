@@ -55,8 +55,8 @@ class SiteTests(unittest.TestCase):
                       'children aged 3 to 6 name their feelings, with Luna the lamb. '
                       'No ads, no account, no tracking.">', raw)
         for step in ("Your child picks a feeling by tapping the Luna face that shows it. No reading needed.",
-                     "Luna listens and lets them know every feeling is welcome.",
-                     "Together they do a short, calming exercise, like smelling a flower, blowing up a heart balloon or watching a rainbow appear."):
+                     "Luna listens and lets your child know every feeling is welcome.",
+                     "Together they do a short, calming exercise, like smelling a flower, blowing up a balloon, counting sleepy stars, painting with their fingers or watching a rainbow appear."):
             self.assertIn(f"<li>{step}</li>", raw)
         self.assertEqual(raw.count("<ol>"), 1)
         for h in ("How it works", "For parents", "Private by design", "Free to try"):
