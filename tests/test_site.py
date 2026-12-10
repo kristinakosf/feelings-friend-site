@@ -153,6 +153,17 @@ class SiteTests(unittest.TestCase):
             self.assertNotRegex(raw, r"<a [^>]*>[^<]*Contact:")
             self.assertIn('Contact: <a href="mailto:feelingsfriend.support@gmail.com">feelingsfriend.support@gmail.com</a>', raw)
 
+    def test_body_and_footer_links_normal_weight(self):
+        css = (SITE / "style.css").read_text(encoding="utf-8")
+        m = re.search(r"^a, a:visited \{([^}]*)\}", css, re.M)
+        self.assertRegex(m.group(1), r"font-weight:\s*400")
+        for rule in re.findall(r"([^{}]+)\{([^}]*)\}", css):
+            sel, body = rule
+            if re.search(r"font-weight:\s*(6|7|8|9)00", body):
+                for part in sel.split(","):
+                    part = part.strip()
+                    self.assertFalse(re.match(r"^(main|footer(\.site)?)\s+a\b", part), part)
+
     def test_link_contrast(self):
         def lum(c):
             f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
