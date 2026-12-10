@@ -138,7 +138,7 @@ def page(fname: str, title: str, desc: str, body: str, updated: str) -> str:
 </main>
 <footer class="site">
 <p><strong>Feelings Friend</strong> &middot; Policy last updated: {html.escape(updated)}</p>
-<p><a href="mailto:{EMAIL}">Contact: {EMAIL}</a></p>
+<p>Contact: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 <p class="links"><a href="index.html">Home</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Use</a> &middot; <a href="support.html">Support</a></p>
 <p class="small">{NO_TRACKING}</p>
 </footer>

@@ -85,6 +85,29 @@ class SiteTests(unittest.TestCase):
         for needle in ("5 seconds", "Subscriptions", "Restore purchase", "Start over", "Only on your phone"):
             self.assertIn(needle, s)
 
+    def test_no_underlines_and_contact_plain(self):
+        css = (SITE / "style.css").read_text(encoding="utf-8")
+        self.assertNotIn("underline", css.lower())
+        for p in ("index.html", "privacy.html", "terms.html", "support.html"):
+            raw = (SITE / p).read_text(encoding="utf-8")
+            self.assertNotRegex(raw.lower(), r"underline|<u>")
+            self.assertNotRegex(raw, r"<a [^>]*>[^<]*Contact:")
+            self.assertIn('Contact: <a href="mailto:feelingsfriend.support@gmail.com">feelingsfriend.support@gmail.com</a>', raw)
+
+    def test_link_contrast(self):
+        def lum(c):
+            f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
+            r, g, b = (f(x / 255) for x in c)
+            return .2126 * r + .7152 * g + .0722 * b
+        def ratio(a, b):
+            hi, lo = sorted((lum(a), lum(b)), reverse=True)
+            return (hi + .05) / (lo + .05)
+        css = (SITE / "style.css").read_text(encoding="utf-8")
+        link = tuple(int(x) for x in re.search(r"--link:\s*rgb\((\d+),\s*(\d+),\s*(\d+)\)", css).groups())
+        bg = tuple(int(x) for x in re.search(r"--bg:\s*rgb\((\d+),\s*(\d+),\s*(\d+)\)", css).groups())
+        self.assertGreaterEqual(ratio(link, (255, 255, 255)), 4.5)
+        self.assertGreaterEqual(ratio(link, bg), 4.5)
+
     def test_links_relative_and_resolve(self):
         for p in ("index.html", "privacy.html", "terms.html", "support.html"):
             raw = (SITE / p).read_text(encoding="utf-8")
