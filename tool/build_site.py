@@ -5,7 +5,7 @@ Usage: python3 tool/build_site.py /path/to/feelings-friend
 
 Reads from the app repo (working tree as given; run it on a clean checkout of
 the release branch):
-  assets/content/about.md, privacy_policy.md, terms_of_use.md
+  assets/content/privacy_policy.md, terms_of_use.md
   lib/core/credits.dart   (the 'Credits and licences' on the terms page)
 and writes index.html, privacy.html, terms.html, support.html next to this
 repo's root. Nothing is reworded: the policy and terms text is rendered as is.
@@ -26,6 +26,25 @@ def inline(text: str) -> str:
     out = html.escape(text, quote=False)
     return EMAIL_RE.sub(f'<a href="mailto:{EMAIL}">{EMAIL}</a>', out)
 
+
+INDEX_TITLE = "Feelings Friend: help your child find their feeling"
+INDEX_DESC = ("Feelings Friend is a gentle play app that helps children aged 3 to 6 find the "
+              "feeling that fits them, with Luna the lamb. No ads, no account, no tracking.")
+INDEX_BODY = """<h1>Help your child find their feeling</h1>
+<p>Feelings Friend is a gentle play app for children aged 3 to 6. Meet Luna, a mint-green wool lamb who helps them find the feeling that fits.</p>
+<h2>How it works</h2>
+<ol>
+<li>Your child picks the little Luna that feels like them. No reading needed.</li>
+<li>Luna listens and lets them know every feeling is welcome.</li>
+<li>Together they do a short, calming exercise, like slow breaths, a dance or a rainbow in the rain.</li>
+</ol>
+<h2>For parents</h2>
+<p>A Parent Area behind a parent gate has a report for every check-in, ideas for talking about it, and patterns over time.</p>
+<h2>Private by design</h2>
+<p>What your child does stays on your phone. We have no account, no ads and no tracking.</p>
+<h2>Free to try</h2>
+<p>Download for free and enjoy 3 free check-ins. Then start a 7-day free trial of the subscription, monthly or yearly.</p>
+<p class="cta"><a class="button" href="privacy.html">Privacy Policy</a> <a class="button" href="support.html">Support</a></p>"""
 
 URL_RE = re.compile(r"https?://[^\s<>\"]+")
 
@@ -167,23 +186,13 @@ def main(argv):
         raise SystemExit(__doc__)
     app = Path(argv[1]).expanduser()
     content = app / "assets" / "content"
-    about = (content / "about.md").read_text(encoding="utf-8")
     privacy = (content / "privacy_policy.md").read_text(encoding="utf-8")
     terms = (content / "terms_of_use.md").read_text(encoding="utf-8")
     dart = (app / "lib" / "core" / "credits.dart").read_text(encoding="utf-8")
     updated = updated_date(privacy)
 
-    paras = [p.strip() for p in about.strip().split("\n\n")]
-    index_body = ("<h1>Feelings Friend</h1>\n"
-                  + "\n".join(f"<p>{inline(' '.join(p.split()))}</p>" for p in paras)
-                  + '\n<p class="cta"><a class="button" href="privacy.html">Privacy Policy</a> '
-                    '<a class="button" href="terms.html">Terms of Use</a> '
-                    '<a class="button" href="support.html">Support</a></p>')
-
     pages = {
-        "index.html": ("Feelings Friend: a gentle play app for children aged 3 to 6",
-                       "Feelings Friend is a gentle play app for children aged 3 to 6. Meet Luna, "
-                       "a little friend who wants to know how your child feels.", index_body),
+        "index.html": (INDEX_TITLE, INDEX_DESC, INDEX_BODY),
         "privacy.html": ("Privacy Policy | Feelings Friend",
                          "The Feelings Friend privacy policy: what your child does stays on your "
                          "phone. No server, no account, no ads, no tracking.", render_md(privacy)),

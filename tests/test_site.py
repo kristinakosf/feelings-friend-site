@@ -39,13 +39,33 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(last, t, page)
 
     def test_every_md_line_is_present(self):
-        for md, page in (("privacy_policy.md", "privacy.html"), ("terms_of_use.md", "terms.html"),
-                         ("about.md", "index.html")):
+        for md, page in (("privacy_policy.md", "privacy.html"), ("terms_of_use.md", "terms.html")):
             t = text_of(page)
             for l in (CONTENT / md).read_text(encoding="utf-8").splitlines():
                 l = re.sub(r"^(#+|-)\s+", "", l.strip())
                 if l:
                     self.assertIn(l, t, f"{page}: missing {l[:50]!r}")
+
+    def test_home_page_text(self):
+        raw = (SITE / "index.html").read_text(encoding="utf-8")
+        t = text_of("index.html")
+        self.assertIn("<h1>Help your child find their feeling</h1>", raw)
+        self.assertIn("<title>Feelings Friend: help your child find their feeling</title>", raw)
+        self.assertIn('<meta name="description" content="Feelings Friend is a gentle play app that helps '
+                      'children aged 3 to 6 find the feeling that fits them, with Luna the lamb. '
+                      'No ads, no account, no tracking.">', raw)
+        for step in ("Your child picks the little Luna that feels like them. No reading needed.",
+                     "Luna listens and lets them know every feeling is welcome.",
+                     "Together they do a short, calming exercise, like slow breaths, a dance or a rainbow in the rain."):
+            self.assertIn(f"<li>{step}</li>", raw)
+        self.assertEqual(raw.count("<ol>"), 1)
+        for h in ("How it works", "For parents", "Private by design", "Free to try"):
+            self.assertIn(f"<h2>{h}</h2>", raw)
+        self.assertNotIn("Made by", t)
+        self.assertNotIn("underline", raw.lower())
+        self.assertNotIn("a little friend who wants", raw)
+        self.assertNotIn("Terms of Use</a> <a", raw)  # no Terms button
+        self.assertNotIn("App Store", raw)
 
     def test_terms_credits(self):
         t = text_of("terms.html")
